@@ -898,13 +898,15 @@ End Rem
 Type TSLWavStream Extends TSLLoadableAudioSource
 
 	Method New()
-		asPtr = WavStream_create()
+		asPtr = bmx_soloud_buffered_stream_create()
 	End Method
 
 	Rem
 	bbdoc: 
 	End Rem
 	Method Load:Int(filename:String) Override
+		bmx_soloud_buffered_stream_clear(asPtr)
+		sf = Null
 		Local s:Byte Ptr = filename.ToUTF8String()
 		Local res:Int = WavStream_load(asPtr, s)
 		MemFree(s)
@@ -915,13 +917,15 @@ Type TSLWavStream Extends TSLLoadableAudioSource
 	bbdoc: 
 	End Rem
 	Method getLength:Double() Override
-		Return WavStream_getLength(asPtr)
+		Return bmx_soloud_buffered_stream_length(asPtr)
 	End Method
 	
 	Rem
 	bbdoc: 
 	End Rem
 	Method loadMem:Int(data:Byte Ptr, dataLen:Int, copy:Int = False, takeOwnership:Int = True) Override
+		bmx_soloud_buffered_stream_clear(asPtr)
+		sf = Null
 		Return WavStream_loadMemEx(asPtr, data, dataLen, copy, takeOwnership)
 	End Method
 
@@ -929,11 +933,35 @@ Type TSLWavStream Extends TSLLoadableAudioSource
 	bbdoc: 
 	End Rem
 	Method loadStream:Int(stream:TStream) Override
-		If sf Then
-			sf.Free()
+		Return LoadBufferedStream(stream)
+	End Method
+
+	Rem
+	bbdoc: Streams from a seekable input using an Audio.Streams decoder worker and a bounded audio buffer.
+	about: The bundled providers support mono and stereo. The caller must keep the stream open and leave its cursor
+	to SoLoud while this sound owns access to it. Set @takeOwnership to close the input when the sound and its
+	decoder workers release it.
+	End Rem
+	Method LoadBufferedStream:Int(stream:TStream, takeOwnership:Int = False)
+		If Not stream Then Return INVALID_PARAMETER
+		Local streamLength:Long = stream.Size()
+		If streamLength <= 0 Or streamLength > $7fffffff:Long Then Return INVALID_PARAMETER
+		Local input:TSoloudBufferedInput = New TSoloudBufferedInput
+		input.SetStream(stream)
+		Local wrapper:TStreamFile = New TStreamFile
+		wrapper.stream = input
+		wrapper.shouldCloseStream = True
+		Local status:Int = bmx_soloud_buffered_stream_load(asPtr, wrapper, Int(streamLength))
+		sf = Null
+		If status = SO_NO_ERROR Then
+			sf = wrapper
+			input.ownsStream = takeOwnership
 		End If
-		sf = New TStreamFile.Create(stream)
-		Return WavStream_loadFile(asPtr, sf.filePtr)
+		Return status
+	End Method
+
+	Method TakeStreamOwnership()
+		If sf Then TSoloudBufferedInput(sf.stream).ownsStream = True
 	End Method
 
 	Rem
@@ -1040,11 +1068,8 @@ Type TSLWavStream Extends TSLLoadableAudioSource
 
 	Method destroy() Override
 		If asPtr Then
-			If sf Then
-				sf.Free()
-				sf = Null
-			End If
 			WavStream_destroy(asPtr)
+			sf = Null
 			asPtr = Null
 		End If
 	End Method
