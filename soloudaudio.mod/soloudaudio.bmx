@@ -204,7 +204,8 @@ Type TSoloudSound Extends TSound
 		End If
 
 		Local stream:TStream
-		If String(url) Then
+		Local ownsStream:Int = String(url) <> Null
+		If ownsStream Then
 			stream = ReadStream(url)
 			If Not stream Then
 				Return Null
@@ -215,23 +216,23 @@ Type TSoloudSound Extends TSound
 			
 		If stream Then
 			If Not sound Then
-				this._sound = TryLoadSound(stream, loopFlag)
+				sound = TryLoadSound(stream, loopFlag)
+				this._sound = sound
 				
 				If Not this._sound Then
+					If ownsStream Then stream.Close()
 					Return Null
 				End If
 				
-				Return this
-			End If
-			
-			If sound Then
+			Else
 				Local res:Int = sound.loadStream(stream)
 				If res Then
+					If ownsStream Then stream.Close()
+					sound.destroy()
 					Return Null
 				End If
-				
-				Return this
 			End If
+			If ownsStream And TSLWavStream(sound) Then TSLWavStream(sound).TakeStreamOwnership()
 		End If
 		
 		Return this
@@ -387,11 +388,10 @@ Type TSoloudChannel Extends TChannel
 	End Method
 	
 	Method Length:Int()
-		If _sound Then
-			Return Int(_sound.getLength() * 1000)
-		Else
-			Return -1
-		End If
+		If Not _sound Then Return -1
+		Local seconds:Double = _sound.getLength()
+		If seconds < 0 Then Return -1
+		Return Int(seconds * 1000)
 	End Method
 	
 	Method SetProtected(protect:Int)
