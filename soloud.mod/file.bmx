@@ -23,7 +23,6 @@ SuperStrict
 
 Import BRL.Threads
 Import Audio.Streams
-Import Audio.WavStream
 Import "common.bmx"
 
 Type TStreamFile

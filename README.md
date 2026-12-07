@@ -31,10 +31,10 @@ The following file formats are supported : `wav`, `flac`, `mp3`, and `ogg`.
 
 Streaming allows audio to be played directly from the device by loading a section of it at a time. Although this requires more resources to process the audio, it uses much less memory.
 
-SoLoud streams PCM WAV by default. For `SOUND_STREAM` from a BlitzMax stream or
-a path opened through MaxIO, import `Audio.VorbisStream` for Ogg Vorbis,
-`Audio.FlacStream` for FLAC, or `Audio.Mp3Stream` for MP3. Each import registers
-that decoder at startup.
+SoLoud requires an explicit decoder import for `SOUND_STREAM` from a BlitzMax
+stream or a path opened through MaxIO. Import `Audio.WavStream` for PCM WAV,
+`Audio.VorbisStream` for Ogg Vorbis, `Audio.FlacStream` for FLAC, or
+`Audio.Mp3Stream` for MP3. Each import registers that decoder at startup.
 
 ### MODs
 
@@ -139,6 +139,7 @@ Until Not channel.Playing()
 SuperStrict
 
 Framework audio.AudioMiniAudio
+Import Audio.VorbisStream
 
 Local sound:TSound = LoadSound("music.ogg", SOUND_STREAM)
 Local channel:TChannel = PlaySound(sound)

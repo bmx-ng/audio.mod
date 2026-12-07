@@ -6,6 +6,8 @@ Framework SDL.SDLRenderMax2d
 ' Choose SDL or MiniAudio backend
 'Import Audio.AudioSDL
 Import Audio.AudioMiniAudio
+Import Audio.VorbisStream
+Import Audio.Mp3Stream
 
 Graphics 800,600,0
 

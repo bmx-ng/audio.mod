@@ -7,6 +7,7 @@ Import BRL.IO
 Import BRL.Threads
 Import Audio.SoloudAudio
 Import Audio.SoloudMiniAudio
+Import Audio.WavStream
 Import "manual_mixer.cpp"
 
 Extern
