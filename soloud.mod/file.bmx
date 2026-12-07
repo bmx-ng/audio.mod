@@ -24,9 +24,6 @@ SuperStrict
 Import BRL.Threads
 Import Audio.Streams
 Import Audio.WavStream
-Import Audio.VorbisStream
-Import Audio.FlacStream
-Import Audio.Mp3Stream
 Import "common.bmx"
 
 Type TStreamFile
